@@ -47,7 +47,10 @@ else {
     <div class="row"><a href="index.html">${T.back}</a></div>`;
   const v = new GS.Viewer({ cameraUp: s.camera.up, initialCameraPosition: s.camera.position, initialCameraLookAt: s.camera.lookAt,
     sharedMemoryForWorkers: false, gpuAcceleratedSort: false });
-  v.addSplatScene(s.file, { format: GS.SceneFormat.Splat, showLoadingUI: false })
+  // Fetch the file ourselves: GitHub Pages sends it gzip-compressed with the compressed size as its length,
+  // which the viewer's own loader mistakes for the real size. The browser unpacks it here; the viewer gets the whole file.
+  fetch(s.file).then(r => { if (!r.ok) throw new Error(`${r.status} ${s.file}`); return r.blob(); })
+   .then(blob => v.addSplatScene(URL.createObjectURL(blob), { format: GS.SceneFormat.Splat, showLoadingUI: false }))
    .then(() => { document.getElementById("msg").remove(); v.start(); window.loaded = v.getSplatMesh().getSplatCount(); })
    .catch(e => { document.getElementById("msg").textContent = String(e); window.loaded = "error"; });
 }
