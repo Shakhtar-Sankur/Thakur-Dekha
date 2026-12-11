@@ -1,0 +1,9 @@
+# Camera solve (any computer)
+pycolmap==4.2.1
+opencv-python-headless
+numpy
+# 3D model (NVIDIA GPU)
+torch
+gsplat==1.5.3
+pillow
+packaging

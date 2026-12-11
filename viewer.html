@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D view · Thakur Dekha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root { --accent:#b4231a; }
+html, body { margin:0; height:100%; background:#120b08; color:#f5e9d8; font-family:Georgia,"Noto Serif","Noto Serif Bengali",serif; overflow:hidden; }
+#info { position:absolute; left:16px; top:16px; max-width:min(420px, calc(100% - 32px)); background:rgba(18,11,8,.82); border-radius:12px; padding:12px 14px; z-index:10; }
+#info h1 { font-size:17px; margin:0 0 4px; } #info p { font-size:13px; margin:3px 0; color:#d9c3ab; }
+#info a { color:#f2b04e; } .row { display:flex; gap:12px; align-items:center; margin-top:8px; font-size:13px; }
+.tag { display:inline-block; font-size:11px; padding:1px 7px; border-radius:999px; background:#d98c1f; color:#2a130c; margin-bottom:6px; }
+#help { position:absolute; right:16px; bottom:16px; font-size:12px; color:#bfa98f; background:rgba(18,11,8,.7); padding:6px 10px; border-radius:8px; z-index:10; }
+#msg { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:15px; color:#d9c3ab; }
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+ "@mkkellogg/gaussian-splats-3d":"https://cdn.jsdelivr.net/npm/@mkkellogg/gaussian-splats-3d@0.4.7/build/gaussian-splats-3d.module.js"}}</script>
+</head>
+<body>
+<div id="msg">Loading…</div>
+<div id="info"></div>
+<div id="help"></div>
+<script type="module">
+import * as GS from "@mkkellogg/gaussian-splats-3d";
+let lang = "en"; try { lang = localStorage.getItem("td-lang") || ((navigator.language || "").startsWith("bn") ? "bn" : "en"); } catch (e) {}
+document.documentElement.lang = lang;
+const T = { en: { back: "← All scans", test: "Test", artist: "Artist", theme: "Theme", help: "Drag to turn · scroll to zoom · right-drag to move",
+                  credit: (c, a, l) => `Scan of ${c}${a ? `, pandal by ${a}` : ""}. ${l}, with permission.`, missing: "Scan not found.", loading: "Loading the 3D model…" },
+            bn: { back: "← সব স্ক্যান", test: "পরীক্ষা", artist: "শিল্পী", theme: "থিম", help: "টেনে ঘোরান · স্ক্রল করে কাছে-দূরে · ডান-বোতামে সরান",
+                  credit: (c, a, l) => `${c}-এর স্ক্যান${a ? `, প্যান্ডেল শিল্পী ${a}` : ""}। অনুমতি নিয়ে ${l}।`, missing: "স্ক্যান পাওয়া যায়নি।", loading: "ত্রিমাত্রিক মডেল আসছে…" } }[lang];
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const L = o => esc(o[lang] || o.en);
+const id = new URLSearchParams(location.search).get("id");
+document.getElementById("msg").textContent = T.loading; document.getElementById("help").textContent = T.help;
+const d = await (await fetch("data/scans.json")).json();
+const s = d.scans.find(x => x.id === id);
+if (!s) { document.getElementById("msg").innerHTML = `${T.missing} <a href="index.html" style="color:#f2b04e;margin-left:8px">${T.back}</a>`; }
+else {
+  const artist = s.artist.en !== "—" ? L(s.artist) : "";
+  document.title = `${s.club[lang] || s.club.en} · Thakur Dekha`;
+  document.getElementById("info").innerHTML = `${s.test ? `<span class="tag">${T.test}</span>` : ""}<h1>${L(s.club)}</h1>
+    <p>${L(s.area)} · ${lang === "bn" ? String(s.year).replace(/\d/g, x => "০১২৩৪৫৬৭৮৯"[x]) : s.year}</p><p>${T.theme}: ${L(s.theme)}</p>${artist ? `<p>${T.artist}: ${artist}</p>` : ""}
+    ${s.note ? `<p>${L(s.note)}</p>` : ""}<p>${T.credit(L(s.club), artist, esc(s.licence))}</p>
+    <div class="row"><a href="index.html">${T.back}</a></div>`;
+  const v = new GS.Viewer({ cameraUp: s.camera.up, initialCameraPosition: s.camera.position, initialCameraLookAt: s.camera.lookAt,
+    sharedMemoryForWorkers: false, gpuAcceleratedSort: false });
+  v.addSplatScene(s.file, { format: GS.SceneFormat.Splat, showLoadingUI: false })
+   .then(() => { document.getElementById("msg").remove(); v.start(); window.loaded = v.getSplatMesh().getSplatCount(); })
+   .catch(e => { document.getElementById("msg").textContent = String(e); window.loaded = "error"; });
+}
+</script>
+</body>
+</html>

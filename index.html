@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thakur Dekha · ঠাকুর দেখা</title>
+<meta name="description" content="Thakur Dekha (ঠাকুর দেখা): Durga Puja Digital Archive. Kolkata's pandals 3D-scanned from phone videos and kept on an open map long after Dashami.">
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@500&family=Noto+Serif+Bengali:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root { --ink:#2a130c; --paper:#fbf3e4; --accent:#b4231a; --gold:#d98c1f; --muted:#6e5544; --panel:rgba(251,243,228,.96); --card:#fff9ee; --line:#ead9bf; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ink:#f5e9d8; --paper:#1c120d; --accent:#f0624f; --gold:#f2b04e; --muted:#c3aa92; --panel:rgba(28,18,13,.95); --card:#2a1c14; --line:#4a3426; } }
+:root[data-theme="dark"] { --ink:#f5e9d8; --paper:#1c120d; --accent:#f0624f; --gold:#f2b04e; --muted:#c3aa92; --panel:rgba(28,18,13,.95); --card:#2a1c14; --line:#4a3426; }
+html, body { margin:0; height:100%; background:var(--paper); color:var(--ink); font-family: Georgia, "Noto Serif", "Noto Serif Bengali", serif; }
+#map { position:absolute; inset:0; }
+.panel { position:absolute; left:16px; top:16px; bottom:16px; width:360px; max-width:calc(100% - 32px); background:var(--panel); border-radius:14px;
+  box-shadow:0 8px 28px rgba(0,0,0,.28); display:flex; flex-direction:column; overflow:hidden; }
+.head { padding:16px 16px 10px; border-bottom:1px solid var(--line); }
+.top { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+h1 { font-size:21px; margin:0; line-height:1.25; } h1 .bn { font-family:"Noto Serif Bengali",serif; color:var(--accent); font-weight:700; }
+.sub { font-size:13px; color:var(--muted); margin:6px 0 0; }
+.lang { flex:none; font:13px "Noto Serif Bengali",Georgia,serif; color:var(--accent); background:transparent; border:1px solid var(--accent); border-radius:999px; padding:3px 10px; cursor:pointer; }
+.lang:hover { background:var(--accent); color:var(--paper); }
+.count { margin:12px 16px 4px; font-size:13px; color:var(--muted); }
+.soon { margin:8px 16px; padding:12px 14px; border-radius:10px; background:linear-gradient(135deg, rgba(180,35,26,.12), rgba(217,140,31,.14)); font-size:14px; }
+.soon b { color:var(--accent); }
+.list { overflow:auto; padding:4px 16px 16px; flex:1; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; margin-top:10px; }
+.card h3 { margin:0 0 4px; font-size:15px; } .card p { margin:3px 0; font-size:13px; color:var(--muted); }
+.tag { display:inline-block; font-size:11px; padding:1px 7px; border-radius:999px; background:var(--gold); color:#2a130c; margin-bottom:6px; }
+.open { display:inline-block; margin-top:8px; font-size:13px; color:#fff; background:var(--accent); padding:6px 12px; border-radius:8px; text-decoration:none; }
+.foot { padding:10px 16px; border-top:1px solid var(--line); font-size:12px; color:var(--muted); }
+.foot a { color:var(--accent); }
+[lang="bn"] .sub, [lang="bn"] .count, [lang="bn"] .soon, [lang="bn"] .card, [lang="bn"] .foot { font-family:"Noto Serif Bengali",Georgia,serif; }
+@media (max-width:640px) { .panel { top:auto; bottom:40px; height:55%; width:auto; right:16px; } }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div class="panel">
+  <div class="head">
+    <div class="top"><h1>Thakur Dekha · <span class="bn">ঠাকুর দেখা</span></h1><button class="lang" id="lang" type="button">বাংলা</button></div>
+    <p class="sub" id="sub"></p>
+  </div>
+  <div class="soon" id="soon"></div>
+  <div class="count" id="count"></div>
+  <div class="list" id="list"></div>
+  <div class="foot" id="foot"></div>
+</div>
+<script>
+const T = {
+  en: { btn: "বাংলা", sub: "Durga Puja Digital Archive: pandals 3D-scanned from phone videos, kept on an open map long after Dashami.",
+        soon: "<b>First scans: Durga Puja 2027.</b> We are now testing the scanning method and asking clubs and artists for permission.",
+        count: n => n ? `${n} scan${n > 1 ? "s" : ""}` : "", open: "Open in 3D", test: "Test", artist: "Artist", theme: "Theme",
+        foot: 'Every scan is shared with written permission from the club and the artist, under the licence they choose. <a href="https://github.com/Shakhtar-Sankur/Thakur-Dekha">How it works</a> · Map © OpenStreetMap contributors' },
+  bn: { btn: "English", sub: "দুর্গাপুজোর ডিজিটাল আর্কাইভ: ফোনের ভিডিও থেকে ত্রিমাত্রিক স্ক্যান করা প্যান্ডেল, দশমীর পরেও খোলা মানচিত্রে রাখা।",
+        soon: "<b>প্রথম স্ক্যান: দুর্গাপুজো ২০২৭।</b> এখন আমরা স্ক্যানিং পদ্ধতি পরীক্ষা করছি এবং ক্লাব ও শিল্পীদের অনুমতি চাইছি।",
+        count: n => n ? `${bnNum(n)}টি স্ক্যান` : "", open: "ত্রিমাত্রিকে দেখুন", test: "পরীক্ষা", artist: "শিল্পী", theme: "থিম",
+        foot: 'প্রতিটি স্ক্যান ক্লাব ও শিল্পীর লিখিত অনুমতি নিয়ে, তাঁদের বেছে নেওয়া লাইসেন্সে দেওয়া। <a href="https://github.com/Shakhtar-Sankur/Thakur-Dekha">কীভাবে কাজ করে</a> · মানচিত্র © ওপেনস্ট্রিটম্যাপ অবদানকারীরা' }
+};
+function bnNum(x) { return String(x).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]); }
+function esc(t) { return String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+const $ = id => document.getElementById(id);
+let lang = "en", SCANS = [];
+try { lang = localStorage.getItem("td-lang") || ((navigator.language || "").startsWith("bn") ? "bn" : "en"); } catch (e) {}
+
+const map = new maplibregl.Map({ container: "map", style: "https://tiles.openfreemap.org/styles/positron",
+  center: [88.37, 22.56], zoom: 11.6, attributionControl: { compact: true } });
+map.addControl(new maplibregl.NavigationControl(), "top-right");
+
+function render() {
+  const t = T[lang], L = o => esc(o[lang] || o.en);
+  document.documentElement.lang = lang; $("lang").textContent = t.btn; $("sub").textContent = t.sub;
+  $("soon").innerHTML = t.soon; $("foot").innerHTML = t.foot;
+  const real = SCANS.filter(s => !s.test);
+  $("count").textContent = t.count(real.length);
+  $("list").innerHTML = SCANS.map(s => `<div class="card">${s.test ? `<span class="tag">${t.test}</span>` : ""}
+      <h3>${L(s.club)}</h3><p>${L(s.area)} · ${lang === "bn" ? bnNum(s.year) : s.year}</p>
+      <p>${t.theme}: ${L(s.theme)}</p>${s.artist.en !== "—" ? `<p>${t.artist}: ${L(s.artist)}</p>` : ""}
+      ${s.note ? `<p>${L(s.note)}</p>` : ""}<a class="open" href="viewer.html?id=${encodeURIComponent(s.id)}">${t.open}</a></div>`).join("");
+  MARKERS.forEach(m => { m.el.querySelector(".lbl").textContent = m.s.club[lang] || m.s.club.en; });
+}
+const MARKERS = [];
+$("lang").addEventListener("click", () => { lang = lang === "bn" ? "en" : "bn"; try { localStorage.setItem("td-lang", lang); } catch (e) {} render(); });
+fetch("data/scans.json").then(r => r.json()).then(d => {
+  SCANS = d.scans;
+  SCANS.filter(s => s.lat != null && !s.test).forEach(s => {
+    const el = document.createElement("a"); el.href = "viewer.html?id=" + encodeURIComponent(s.id);
+    el.style.cssText = "display:flex;flex-direction:column;align-items:center;text-decoration:none";
+    el.innerHTML = '<div style="width:14px;height:14px;border-radius:50%;background:#b4231a;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4)"></div><div class="lbl" style="font:11px \'Noto Sans\',\'Noto Sans Bengali\',sans-serif;color:#5a1a10;text-shadow:0 0 2px #fff,0 0 3px #fff;max-width:130px;text-align:center"></div>';
+    new maplibregl.Marker({ element: el, anchor: "top", offset: [0, -8] }).setLngLat([s.lon, s.lat]).addTo(map);
+    MARKERS.push({ el, s });
+  });
+  render();
+});
+render();
+</script>
+</body>
+</html>

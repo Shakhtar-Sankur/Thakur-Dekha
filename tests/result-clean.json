@@ -1,0 +1,12 @@
+{
+ "frames": 40,
+ "cameras_solved": 37,
+ "dropped_by_walk_check": [
+  "0000.jpg",
+  "0001.jpg",
+  "0039.jpg"
+ ],
+ "points": 9651,
+ "mean_reprojection_error_px": 0.322,
+ "seconds": 26
+}

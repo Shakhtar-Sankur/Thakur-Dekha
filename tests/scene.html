@@ -1,0 +1,35 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#222}</style></head><body>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from "three";
+// Deterministic random so every run draws the same scene
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+function tex(w, h, base, n, words) {
+  const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d");
+  g.fillStyle = base; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < n; i++) { g.fillStyle = `hsl(${rnd()*360},${50+rnd()*50}%,${30+rnd()*50}%)`;
+    g.beginPath(); g.arc(rnd()*w, rnd()*h, 3 + rnd()*18, 0, 7); g.fill(); }
+  g.font = "bold 40px serif"; g.fillStyle = "#fff8";
+  for (let i = 0; i < 6; i++) g.fillText(words[i % words.length], rnd()*w*0.8, 40 + rnd()*(h-40));
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const scene = new THREE.Scene(); scene.background = new THREE.Color("#1b1410");
+scene.add(new THREE.AmbientLight(0xffffff, 1.2)); const d = new THREE.DirectionalLight(0xffffff, 1.5); d.position.set(3, 6, 4); scene.add(d);
+const W = ["দুর্গা", "শারদীয়া", "পুজো", "আলো"];
+const M = (b, n) => new THREE.MeshStandardMaterial({ map: tex(1024, 1024, b, n, W) });
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), M("#6b4a2b", 2500)); floor.rotation.x = -Math.PI/2; scene.add(floor);
+const back = new THREE.Mesh(new THREE.BoxGeometry(5, 3.6, 0.3), M("#8a1c1c", 1800)); back.position.set(0, 1.8, -1.2); scene.add(back);
+const idol = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.8, 2.2, 24), M("#d9a441", 1200)); idol.position.set(0, 1.1, -0.4); scene.add(idol);
+for (const x of [-2.2, 2.2]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.5, 3.4, 0.5), M("#2b4f8a", 900)); p.position.set(x, 1.7, 0.4); scene.add(p); }
+const arch = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.22, 12, 48, Math.PI), M("#c9792b", 900)); arch.position.set(0, 3.4, 0.4); scene.add(arch);
+for (let i = 0; i < 10; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(0.18 + rnd()*0.2, 16, 12), M("#3a7d44", 300));
+  const a = rnd()*Math.PI*2; s.position.set(Math.cos(a)*(2.8+rnd()), 0.3, Math.sin(a)*(2.8+rnd())); scene.add(s); }
+const cam = new THREE.PerspectiveCamera(60, 960/540, 0.1, 100);
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(960, 540); document.body.appendChild(r.domElement);
+// A volunteer walks round in front of the pandal: a 240-degree arc, at shoulder height with a little bob
+window.pose = i => { const N = 120, a = -Math.PI*2/3 + (i/(N-1))*Math.PI*4/3, R = 5.5;
+  const p = [Math.sin(a)*R, 1.5 + 0.08*Math.sin(i*0.7), Math.cos(a)*R - 0.4];
+  cam.position.set(...p); cam.lookAt(0, 1.6, -0.4); cam.updateMatrixWorld(); r.render(scene, cam);
+  return { i, center: p, matrixWorld: cam.matrixWorld.elements.slice(), fov: 60, w: 960, h: 540 }; };
+window.ready = true;
+</script></body></html>

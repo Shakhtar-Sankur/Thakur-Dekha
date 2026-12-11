@@ -1,0 +1,19 @@
+{
+ "about": "One entry per scan. Real pandal scans are added only with written consent from the club and the artist (see guides/consent-form.md).",
+ "scans": [
+  {
+   "id": "test-scene",
+   "test": true,
+   "year": 2026,
+   "club": { "en": "Test scan (computer-drawn scene)", "bn": "পরীক্ষামূলক স্ক্যান (কম্পিউটারে আঁকা দৃশ্য)" },
+   "area": { "en": "Not a real place", "bn": "আসল জায়গা নয়" },
+   "theme": { "en": "A made-up pandal used to test the scanning method", "bn": "স্ক্যানিং পদ্ধতি পরীক্ষার জন্য বানানো প্যান্ডেল" },
+   "artist": { "en": "—", "bn": "—" },
+   "note": { "en": "Starting points from the camera solve, before the 3D model is built. Real scans will be far more solid.",
+             "bn": "ক্যামেরা-সমাধানের প্রাথমিক বিন্দু, ত্রিমাত্রিক মডেল তৈরির আগে। আসল স্ক্যান অনেক বেশি নিরেট হবে।" },
+   "file": "scans/test/test-scene.splat",
+   "camera": { "position": [0.432, 0.192, -2.229], "lookAt": [-0.559, -0.26, 2.651], "up": [0, -1, 0] },
+   "licence": "CC BY 4.0"
+  }
+ ]
+}
